@@ -27,18 +27,17 @@ fi
 # ── Eliminate duplicate PATH entries ──────────────────────────────────────────
 typeset -U path PATH
 
-# ── Homebrew (available in ALL shells: login, non-login, GUI IDE terminals) ───
-if [[ -d "/opt/homebrew" ]]; then
-  export HOMEBREW_PREFIX="/opt/homebrew"
-  export HOMEBREW_CELLAR="/opt/homebrew/Cellar"
-  export HOMEBREW_REPOSITORY="/opt/homebrew"
-  path=("/opt/homebrew/bin" "/opt/homebrew/sbin" $path)
-elif [[ -d "/usr/local/bin" ]]; then
-  export HOMEBREW_PREFIX="/usr/local"
-  export HOMEBREW_CELLAR="/usr/local/Cellar"
-  export HOMEBREW_REPOSITORY="/usr/local/Homebrew"
-  path=("/usr/local/bin" "/usr/local/sbin" $path)
-fi
+# ── Homebrew (Apple Silicon, Intel Mac, Linuxbrew) ────────────────────────────
+for _brew_prefix in "/opt/homebrew" "/usr/local" "/home/linuxbrew/.linuxbrew"; do
+  if [[ -d "$_brew_prefix/bin" ]]; then
+    export HOMEBREW_PREFIX="$_brew_prefix"
+    export HOMEBREW_CELLAR="$_brew_prefix/Cellar"
+    export HOMEBREW_REPOSITORY="$_brew_prefix"
+    path=("$_brew_prefix/bin" "$_brew_prefix/sbin" $path)
+    break
+  fi
+done
+unset _brew_prefix
 
 # ── Conditional PATH additions ────────────────────────────────────────────────
 # Only prepend a directory if it actually exists on disk.

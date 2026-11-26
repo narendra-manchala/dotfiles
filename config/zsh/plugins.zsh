@@ -41,9 +41,10 @@ if command -v direnv &>/dev/null; then
   eval "$(direnv hook zsh)"
 fi
 
-# ── Homebrew Zsh plugins (check both Apple Silicon and Intel paths) ────────────
-for _brew_prefix in /opt/homebrew /usr/local; do
-  _share="$_brew_prefix/share"
+# ── Zsh plugins (Homebrew on macOS / Linuxbrew / Linux distro packages) ───────
+for _prefix in "${HOMEBREW_PREFIX:-}" /opt/homebrew /usr/local /home/linuxbrew/.linuxbrew /usr; do
+  [[ -z "$_prefix" || ! -d "$_prefix" ]] && continue
+  _share="$_prefix/share"
 
   # zsh-completions (must come before compinit — here we just add to fpath)
   if [[ -d "$_share/zsh-completions" ]]; then
@@ -74,4 +75,4 @@ for _brew_prefix in /opt/homebrew /usr/local; do
 
   [[ -d "$_share/zsh-completions" ]] && break
 done
-unset _brew_prefix _share
+unset _prefix _share

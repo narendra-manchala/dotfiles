@@ -21,14 +21,11 @@ setopt SHARE_HISTORY
 setopt HIST_IGNORE_SPACE
 
 # ── Completion with cached zcompdump ─────────────────────────────────────────
-# Strip legacy oh-my-zsh paths from fpath if inherited from parent process
-fpath=(${fpath:#*oh-my-zsh*})
-
 mkdir -p "$XDG_CACHE_HOME/zsh"
 _zcompdump="$XDG_CACHE_HOME/zsh/zcompdump-$ZSH_VERSION"
 autoload -Uz compinit
 # Only regenerate the dump once every 24 hours for fast startup
-# -u: silently allow all directories without prompting on permission quirks
+# -u: unconditionally accept directories in fpath without interactive prompts
 if [[ -n $_zcompdump(#qN.mh+24) ]]; then
   compinit -u -d "$_zcompdump"
 else
