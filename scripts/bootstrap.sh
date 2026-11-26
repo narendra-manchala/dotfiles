@@ -29,7 +29,7 @@ if [[ -f "$OLD_HIST" ]] && [[ ! -f "$NEW_HIST" ]]; then
 elif [[ -f "$OLD_HIST" ]] && [[ -f "$NEW_HIST" ]]; then
   log "Both history files exist — appending & deduplicating..."
   # Safe append: cat both, sort -u preserving order with awk, write to new
-  cat "$NEW_HIST" "$OLD_HIST" | awk '!seen[$0]++' > "${NEW_HIST}.merged"
+  cat "$NEW_HIST" "$OLD_HIST" | awk '!seen[$0]++' >"${NEW_HIST}.merged"
   mv "${NEW_HIST}.merged" "$NEW_HIST"
   chmod 600 "$NEW_HIST"
   ok "History merged (deduplicated)"

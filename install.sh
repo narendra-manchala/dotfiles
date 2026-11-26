@@ -30,12 +30,15 @@ NON_INTERACTIVE=false
 
 for arg in "$@"; do
   case "$arg" in
-    --dry-run)         DRY_RUN=true ;;
-    --no-brew)         SKIP_BREW=true ;;
-    --clean-nvim)      CLEAN_NVIM=true ;;
-    --force)           FORCE=true ;;
-    --non-interactive) NON_INTERACTIVE=true ;;
-    *) echo "Unknown flag: $arg" >&2; exit 1 ;;
+  --dry-run) DRY_RUN=true ;;
+  --no-brew) SKIP_BREW=true ;;
+  --clean-nvim) CLEAN_NVIM=true ;;
+  --force) FORCE=true ;;
+  --non-interactive) NON_INTERACTIVE=true ;;
+  *)
+    echo "Unknown flag: $arg" >&2
+    exit 1
+    ;;
   esac
 done
 
@@ -54,7 +57,7 @@ source "$DOTFILES_DIR/scripts/backup.sh"
 if [[ "$DRY_RUN" == "false" ]]; then
   mkdir -p "$BACKUP_DIR"
   printf '# dotfiles backup manifest\n# Created: %s\n# PID: %s\n\n' \
-    "$TIMESTAMP" "$$" > "$MANIFEST_FILE"
+    "$TIMESTAMP" "$$" >"$MANIFEST_FILE"
 fi
 
 log "=== dotfiles installer ==="
@@ -66,7 +69,10 @@ log "BACKUP_DIR   : $BACKUP_DIR"
 if [[ "$FORCE" == "false" ]] && [[ "$NON_INTERACTIVE" == "false" ]]; then
   printf '\n%s\n' "This will back up and replace existing dotfiles. Continue? [y/N] "
   read -r REPLY
-  [[ "$REPLY" =~ ^[Yy]$ ]] || { warn "Aborted."; exit 0; }
+  [[ "$REPLY" =~ ^[Yy]$ ]] || {
+    warn "Aborted."
+    exit 0
+  }
 fi
 
 # ── 1. Homebrew bundle ────────────────────────────────────────────────────────
@@ -97,8 +103,7 @@ if [[ "$CLEAN_NVIM" == "true" ]] && [[ "$DRY_RUN" == "false" ]]; then
   for nvim_dir in \
     "$HOME/.local/share/nvim" \
     "$HOME/.local/state/nvim" \
-    "$HOME/.cache/nvim"
-  do
+    "$HOME/.cache/nvim"; do
     if [[ -d "$nvim_dir" ]]; then
       backup_path "$nvim_dir"
       rm -rf "$nvim_dir"
@@ -110,19 +115,23 @@ fi
 # ── 5. Git identity setup ─────────────────────────────────────────────────────
 GIT_LOCAL="$HOME/.config/git/local.gitconfig"
 GIT_EXAMPLE="$DOTFILES_DIR/config/git/local.gitconfig.example"
+# Also check the actual dotfiles dir path (since ~/.config/git may be symlinked there)
+GIT_LOCAL_ALT="$DOTFILES_DIR/config/git/local.gitconfig"
 
-if [[ ! -f "$GIT_LOCAL" ]]; then
+if [[ ! -f "$GIT_LOCAL" ]] && [[ ! -f "$GIT_LOCAL_ALT" ]]; then
   if [[ "$NON_INTERACTIVE" == "true" ]]; then
     log "Non-interactive: copying local.gitconfig.example (edit it to add your identity)"
-    cp "$GIT_EXAMPLE" "$GIT_LOCAL"
-    chmod 600 "$GIT_LOCAL"
-    warn "ACTION REQUIRED: edit $GIT_LOCAL with your git name & email"
+    cp "$GIT_EXAMPLE" "$GIT_LOCAL_ALT"
+    chmod 600 "$GIT_LOCAL_ALT"
+    warn "ACTION REQUIRED: edit $GIT_LOCAL_ALT (or ~/.config/git/local.gitconfig) with your git name & email"
   else
     printf '\nGit identity setup (this writes ~/.config/git/local.gitconfig)\n'
-    printf 'Name  : '; read -r GIT_NAME
-    printf 'Email : '; read -r GIT_EMAIL
+    printf 'Name  : '
+    read -r GIT_NAME
+    printf 'Email : '
+    read -r GIT_EMAIL
     if [[ "$DRY_RUN" == "false" ]]; then
-      cat > "$GIT_LOCAL" <<EOF
+      cat >"$GIT_LOCAL" <<EOF
 [user]
   name  = ${GIT_NAME}
   email = ${GIT_EMAIL}

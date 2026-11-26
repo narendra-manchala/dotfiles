@@ -14,10 +14,7 @@ return {
         "<leader>uf",
         function()
           vim.g.autoformat = not vim.g.autoformat
-          vim.notify(
-            "Format on save: " .. (vim.g.autoformat and "enabled" or "disabled"),
-            vim.log.levels.INFO
-          )
+          vim.notify("Format on save: " .. (vim.g.autoformat and "enabled" or "disabled"), vim.log.levels.INFO)
         end,
         desc = "Toggle format-on-save",
       },

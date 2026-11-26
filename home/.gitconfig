@@ -42,7 +42,4 @@
 
 [include]
   path = ~/.config/git/aliases.gitconfig
-
-# Personal identity — overrides live in ~/.config/git/local.gitconfig
-[includeIf "gitdir:~/"]
   path = ~/.config/git/local.gitconfig

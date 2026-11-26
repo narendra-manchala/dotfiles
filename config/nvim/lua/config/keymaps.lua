@@ -34,8 +34,18 @@ map("n", "<leader>fr", "<cmd>Telescope oldfiles<CR>", vim.tbl_extend("force", op
 map("n", "<leader>fb", "<cmd>Telescope buffers<CR>", vim.tbl_extend("force", opts, { desc = "Buffers" }))
 map("n", "<leader>fh", "<cmd>Telescope help_tags<CR>", vim.tbl_extend("force", opts, { desc = "Help tags" }))
 map("n", "<leader>fc", "<cmd>Telescope commands<CR>", vim.tbl_extend("force", opts, { desc = "Commands" }))
-map("n", "<leader>fs", "<cmd>Telescope lsp_document_symbols<CR>", vim.tbl_extend("force", opts, { desc = "Document symbols" }))
-map("n", "<leader>fw", "<cmd>Telescope grep_string<CR>", vim.tbl_extend("force", opts, { desc = "Grep word under cursor" }))
+map(
+  "n",
+  "<leader>fs",
+  "<cmd>Telescope lsp_document_symbols<CR>",
+  vim.tbl_extend("force", opts, { desc = "Document symbols" })
+)
+map(
+  "n",
+  "<leader>fw",
+  "<cmd>Telescope grep_string<CR>",
+  vim.tbl_extend("force", opts, { desc = "Grep word under cursor" })
+)
 
 -- ── Oil file explorer ─────────────────────────────────────────────────────────
 map("n", "<leader>e", "<cmd>Oil<CR>", vim.tbl_extend("force", opts, { desc = "File explorer (Oil)" }))
@@ -45,20 +55,34 @@ map("n", "-", "<cmd>Oil<CR>", vim.tbl_extend("force", opts, { desc = "Open paren
 -- gd, gr, K, <leader>ca, <leader>rn are set in autocmds.lua LspAttach
 
 -- ── Trouble diagnostics ───────────────────────────────────────────────────────
-map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<CR>", vim.tbl_extend("force", opts, { desc = "Toggle diagnostics (Trouble)" }))
-map("n", "<leader>xd", "<cmd>Trouble document_diagnostics toggle<CR>", vim.tbl_extend("force", opts, { desc = "Document diagnostics" }))
+map(
+  "n",
+  "<leader>xx",
+  "<cmd>Trouble diagnostics toggle<CR>",
+  vim.tbl_extend("force", opts, { desc = "Toggle diagnostics (Trouble)" })
+)
+map(
+  "n",
+  "<leader>xd",
+  "<cmd>Trouble document_diagnostics toggle<CR>",
+  vim.tbl_extend("force", opts, { desc = "Document diagnostics" })
+)
 map("n", "<leader>xl", "<cmd>Trouble loclist toggle<CR>", vim.tbl_extend("force", opts, { desc = "Location list" }))
 map("n", "<leader>xq", "<cmd>Trouble qflist toggle<CR>", vim.tbl_extend("force", opts, { desc = "Quickfix list" }))
 
 -- ── Lazygit / Terminal (via snacks.nvim) ──────────────────────────────────────
 map("n", "<leader>gg", function()
   local ok, snacks = pcall(require, "snacks")
-  if ok then snacks.lazygit() end
+  if ok then
+    snacks.lazygit()
+  end
 end, vim.tbl_extend("force", opts, { desc = "Lazygit" }))
 
 map("n", "<leader>tt", function()
   local ok, snacks = pcall(require, "snacks")
-  if ok then snacks.terminal() end
+  if ok then
+    snacks.terminal()
+  end
 end, vim.tbl_extend("force", opts, { desc = "Terminal" }))
 
 -- ── Format toggle ─────────────────────────────────────────────────────────────

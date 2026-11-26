@@ -3,7 +3,7 @@
 
 set -euo pipefail
 
-log()  { printf '\033[0;34m[defaults]\033[0m %s\n' "$*"; }
+log() { printf '\033[0;34m[defaults]\033[0m %s\n' "$*"; }
 
 log "Applying macOS system defaults..."
 
@@ -13,8 +13,8 @@ defaults write com.apple.finder ShowPathbar YES
 defaults write com.apple.finder ShowStatusBar YES
 defaults write NSGlobalDomain AppleShowAllExtensions YES
 defaults write com.apple.finder _FXShowPosixPathInTitle YES
-defaults write com.apple.finder FXDefaultSearchScope SCcf        # search current folder
-defaults write com.apple.finder FXPreferredViewStyle Nlsv         # list view
+defaults write com.apple.finder FXDefaultSearchScope SCcf # search current folder
+defaults write com.apple.finder FXPreferredViewStyle Nlsv # list view
 defaults write com.apple.desktopservices DSDontWriteNetworkStores YES
 defaults write com.apple.desktopservices DSDontWriteUSBStores YES
 
@@ -39,7 +39,7 @@ defaults write com.apple.screencapture disable-shadow YES
 # ── Trackpad ─────────────────────────────────────────────────────────────────
 defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking YES
 defaults -currentHost write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
-defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false   # natural scroll off
+defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false # natural scroll off
 
 # ── Safari & browsers ─────────────────────────────────────────────────────────
 defaults write com.apple.Safari ShowFullURLInSmartSearchField YES
@@ -49,7 +49,7 @@ defaults write com.apple.Safari ShowFullURLInSmartSearchField YES
 defaults write com.apple.terminal StringEncodings -array 4
 
 # ── Activity Monitor ──────────────────────────────────────────────────────────
-defaults write com.apple.ActivityMonitor ShowCategory -int 0  # all processes
+defaults write com.apple.ActivityMonitor ShowCategory -int 0 # all processes
 defaults write com.apple.ActivityMonitor SortColumn -string "CPUUsage"
 defaults write com.apple.ActivityMonitor SortDirection -int 0
 

@@ -6,24 +6,25 @@
 set -euo pipefail
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
-log()  { printf '\033[0;34m[dotfiles]\033[0m %s\n' "$*"; }
+log() { printf '\033[0;34m[dotfiles]\033[0m %s\n' "$*"; }
 warn() { printf '\033[0;33m[dotfiles]\033[0m %s\n' "$*"; }
-err()  { printf '\033[0;31m[dotfiles]\033[0m %s\n' "$*" >&2; }
-ok()   { printf '\033[0;32m[dotfiles]\033[0m %s\n' "$*"; }
+err() { printf '\033[0;31m[dotfiles]\033[0m %s\n' "$*" >&2; }
+ok() { printf '\033[0;32m[dotfiles]\033[0m %s\n' "$*"; }
 
 # backup_path <target>  — move existing file/dir/symlink into $BACKUP_DIR
 backup_path() {
   local target="$1"
-  local base; base="$(basename "$target")"
+  local base
+  base="$(basename "$target")"
   local dest="$BACKUP_DIR/$base"
   # If a collision exists in the backup dir, add a suffix
   local n=1
   while [[ -e "$dest" ]]; do
     dest="$BACKUP_DIR/${base}.${n}"
-    (( n++ ))
+    ((n++))
   done
   cp -a "$target" "$dest"
-  printf '%s -> %s\n' "$target" "$dest" >> "$MANIFEST_FILE"
+  printf '%s -> %s\n' "$target" "$dest" >>"$MANIFEST_FILE"
   log "Backed up $target → $dest"
 }
 
@@ -65,12 +66,19 @@ safe_link() {
 # link_all — read links.conf and call safe_link for each mapping
 link_all() {
   local conf="$DOTFILES_DIR/links.conf"
-  while IFS=' -> ' read -r source target || [[ -n "$source" ]]; do
+  while IFS= read -r line || [[ -n "$line" ]]; do
     # Skip comments and blank lines
-    [[ -z "$source" || "$source" == \#* ]] && continue
-    # Trim whitespace
-    source="${source## }"; source="${source%% }"
-    target="${target## }"; target="${target%% }"
+    [[ -z "$line" || "$line" == \#* ]] && continue
+    # Split on ' -> '
+    local source target
+    source="${line%% -> *}"
+    target="${line#* -> }"
+    # Trim leading/trailing whitespace
+    source="${source#"${source%%[! ]*}"}"
+    source="${source%"${source##*[! ]}"}"
+    target="${target#"${target%%[! ]*}"}"
+    target="${target%"${target##*[! ]}"}"
+    [[ -z "$source" || -z "$target" ]] && continue
     safe_link "$DOTFILES_DIR/$source" "$target"
-  done < "$conf"
+  done <"$conf"
 }

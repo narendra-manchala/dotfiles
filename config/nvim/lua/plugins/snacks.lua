@@ -54,11 +54,41 @@ return {
       terminal = { enabled = true },
     },
     keys = {
-      { "<leader>un", function() require("snacks").notifier.hide() end, desc = "Dismiss notifications" },
-      { "<leader>bd", function() require("snacks").bufdelete() end, desc = "Delete buffer" },
-      { "<leader>gg", function() require("snacks").lazygit() end, desc = "Lazygit" },
-      { "<leader>tt", function() require("snacks").terminal() end, desc = "Terminal" },
-      { "<leader>.", function() require("snacks").scratch() end, desc = "Toggle scratch buffer" },
+      {
+        "<leader>un",
+        function()
+          require("snacks").notifier.hide()
+        end,
+        desc = "Dismiss notifications",
+      },
+      {
+        "<leader>bd",
+        function()
+          require("snacks").bufdelete()
+        end,
+        desc = "Delete buffer",
+      },
+      {
+        "<leader>gg",
+        function()
+          require("snacks").lazygit()
+        end,
+        desc = "Lazygit",
+      },
+      {
+        "<leader>tt",
+        function()
+          require("snacks").terminal()
+        end,
+        desc = "Terminal",
+      },
+      {
+        "<leader>.",
+        function()
+          require("snacks").scratch()
+        end,
+        desc = "Toggle scratch buffer",
+      },
     },
   },
 }
