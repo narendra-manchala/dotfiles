@@ -61,14 +61,24 @@ fi
 # Cargo (Rust)
 [[ -d "$HOME/.cargo/bin" ]] && path=("$HOME/.cargo/bin" $path)
 
-# Android SDK
-if [[ -d "$HOME/Library/Android/sdk" ]]; then
-  export ANDROID_HOME="$HOME/Library/Android/sdk"
-  path=("$ANDROID_HOME/emulator" "$ANDROID_HOME/platform-tools" $path)
-fi
+# Android SDK (macOS & Linux)
+for _android_dir in "$HOME/Library/Android/sdk" "$HOME/Android/Sdk" "/opt/android-sdk"; do
+  if [[ -d "$_android_dir" ]]; then
+    export ANDROID_HOME="$_android_dir"
+    path=("$ANDROID_HOME/emulator" "$ANDROID_HOME/platform-tools" $path)
+    break
+  fi
+done
+unset _android_dir
 
-# Flutter
-[[ -d "$HOME/development/flutter/bin" ]] && path=("$HOME/development/flutter/bin" $path)
+# Flutter (common install locations)
+for _flutter_dir in "$HOME/development/flutter/bin" "$HOME/flutter/bin" "$HOME/.fvm/default/bin"; do
+  if [[ -d "$_flutter_dir" ]]; then
+    path=("$_flutter_dir" $path)
+    break
+  fi
+done
+unset _flutter_dir
 
 # Antigravity
 [[ -d "$HOME/.gemini/bin" ]] && path=("$HOME/.gemini/bin" $path)

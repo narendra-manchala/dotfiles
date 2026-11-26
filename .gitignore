@@ -2,10 +2,21 @@
 config/zsh/local.zsh
 config/zsh/secrets.zsh
 config/git/local.gitconfig
+*.local.zsh
+*.local.gitconfig
+*.local
+
+# Secrets and credentials
 home/.ssh/
+*.pem
+*.key
+*.secret
+
+# OS & editor artifacts
+.DS_Store
 *.swp
 *.swo
-.DS_Store
+*~
 __pycache__/
 *.pyc
 
