@@ -45,7 +45,7 @@ safe_link() {
   fi
 
   # If already a correct symlink, skip
-  if [[ -L "$target" ]] && [[ "$(readlink "$target")" == "$source" ]]; then
+  if [[ -L "$target" ]] && [[ "$(realpath "$target" 2>/dev/null)" == "$(realpath "$source" 2>/dev/null)" ]]; then
     ok "Already linked: $target"
     return
   fi
