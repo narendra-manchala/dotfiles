@@ -7,6 +7,10 @@ export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 
+# ── Clean up legacy environment variables ─────────────────────────────────────
+unset ZSH ZSH_THEME P9K_SSH P9K_TTY
+[[ "${ZDOTDIR:-}" == "$XDG_CONFIG_HOME/zsh" ]] && unset ZDOTDIR
+
 # ── Core editor / pager ────────────────────────────────────────────────────────
 export EDITOR="nvim"
 export VISUAL="nvim"
@@ -22,6 +26,19 @@ fi
 
 # ── Eliminate duplicate PATH entries ──────────────────────────────────────────
 typeset -U path PATH
+
+# ── Homebrew (available in ALL shells: login, non-login, GUI IDE terminals) ───
+if [[ -d "/opt/homebrew" ]]; then
+  export HOMEBREW_PREFIX="/opt/homebrew"
+  export HOMEBREW_CELLAR="/opt/homebrew/Cellar"
+  export HOMEBREW_REPOSITORY="/opt/homebrew"
+  path=("/opt/homebrew/bin" "/opt/homebrew/sbin" $path)
+elif [[ -d "/usr/local/bin" ]]; then
+  export HOMEBREW_PREFIX="/usr/local"
+  export HOMEBREW_CELLAR="/usr/local/Cellar"
+  export HOMEBREW_REPOSITORY="/usr/local/Homebrew"
+  path=("/usr/local/bin" "/usr/local/sbin" $path)
+fi
 
 # ── Conditional PATH additions ────────────────────────────────────────────────
 # Only prepend a directory if it actually exists on disk.
