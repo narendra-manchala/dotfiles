@@ -35,8 +35,8 @@ while IFS= read -r _line || [[ -n "$_line" ]]; do
 
 	if [[ ! -e "$abs_source" ]]; then
 		fail "Source missing: $abs_source"
-	elif [[ -L "$target" ]] && [[ "$(realpath "$target" 2>/dev/null)" == "$(realpath "$abs_source" 2>/dev/null)" ]]; then
-		pass "$target → $(readlink "$target")"
+	elif [[ -L "$target" ]] && [[ "$(readlink "$target")" == "$abs_source" ]]; then
+		pass "$target → $abs_source"
 	elif [[ -L "$target" ]]; then
 		fail "$target is a symlink but points to wrong target: $(readlink "$target")"
 	elif [[ -e "$target" ]]; then
