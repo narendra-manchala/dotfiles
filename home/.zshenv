@@ -43,8 +43,9 @@ fi
 # ── Conditional PATH additions ────────────────────────────────────────────────
 # Only prepend a directory if it actually exists on disk.
 
-# ~/.local/bin (user scripts)
+# ~/.local/bin and ~/dotfiles/bin (user scripts)
 [[ -d "$HOME/.local/bin" ]] && path=("$HOME/.local/bin" $path)
+[[ -d "$HOME/dotfiles/bin" ]] && path=("$HOME/dotfiles/bin" $path)
 
 # Volta (Node version manager)
 if [[ -d "$HOME/.volta" ]]; then
