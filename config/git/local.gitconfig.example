@@ -1,0 +1,20 @@
+# config/git/local.gitconfig.example — template for identity and machine-local settings
+# Copy to ~/.config/git/local.gitconfig and fill in your details.
+# This file is gitignored and will NEVER be committed.
+# chmod 600 ~/.config/git/local.gitconfig
+
+[user]
+  name  = Your Name
+  email = you@example.com
+  # Optionally: sign commits with GPG
+  # signingKey = YOUR_GPG_KEY_ID
+
+# [commit]
+#   gpgSign = true
+
+# ── Example: work vs. personal profiles ──────────────────────────────────────
+# [includeIf "gitdir:~/work/"]
+#   path = ~/.config/git/work.gitconfig
+
+# [includeIf "gitdir:~/personal/"]
+#   path = ~/.config/git/personal.gitconfig

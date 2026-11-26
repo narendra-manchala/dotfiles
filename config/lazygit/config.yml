@@ -1,0 +1,51 @@
+gui:
+  theme:
+    activeBorderColor: '#82aaff'
+    inactiveBorderColor: '#3b4261'
+    optionsTextColor: '#c8d3f5'
+    selectedLineBgColor: '#1e2030'
+    cherryPickedCommitBgColor: '#1e2030'
+    cherryPickedCommitFgColor: '#c3e88d'
+    unstagedChangesColor: '#ff966c'
+    defaultFgColor: '#c8d3f5'
+    searchingActiveBorderColor: '#c3e88d'
+
+  nerdFontsVersion: '3'
+  timeFormat: '02 Jan 06 15:04 MST'
+  shortTimeFormat: '3:04PM'
+  commitLength:
+    show: true
+
+git:
+  paging:
+    colorArg: always
+    pager: delta --dark --paging=never
+  commit:
+    signOff: false
+  merging:
+    manualCommit: false
+    args: ''
+  log:
+    order: 'topo-order'
+    showGraph: 'always'
+    showWholeGraph: false
+  skipHookPrefix: WIP
+  mainBranches: [master, main, develop, dev]
+  autoFetch: true
+  autoRefresh: true
+  fetchAll: true
+  branchLogCmd: 'git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium {{branchName}} --'
+  allBranchesLogCmd: 'git log --graph --all --color=always --abbrev-commit --decorate --date=relative --pretty=medium'
+  overrideGpg: false
+  disableForcePushing: false
+  parseEmoji: false
+  diffContextSize: 3
+
+customCommands: []
+
+services:
+  github.com:
+    disableRepoCheck: false
+
+notARepository: 'prompt'
+promptToReturnFromSubprocess: true

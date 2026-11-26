@@ -1,0 +1,180 @@
+#!/usr/bin/env bash
+# bin/dotfiles-doctor — health check for dotfiles installation
+
+set -euo pipefail
+
+DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ERRORS=0
+WARNS=0
+
+pass()  { printf '\033[0;32m  ✓\033[0m  %s\n' "$*"; }
+fail()  { printf '\033[0;31m  ✗\033[0m  %s\n' "$*"; (( ERRORS++ )) || true; }
+warn()  { printf '\033[0;33m  ⚠\033[0m  %s\n' "$*"; (( WARNS++ )) || true; }
+info()  { printf '\033[0;34m  ℹ\033[0m  %s\n' "$*"; }
+header(){ printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
+
+# ── 1. Symlinks ───────────────────────────────────────────────────────────────
+header "Symlinks"
+while IFS=' -> ' read -r source target || [[ -n "$source" ]]; do
+  [[ -z "$source" || "$source" == \#* ]] && continue
+  source="${source## }"; source="${source%% }"
+  target="${target## }"; target="${target%% }"
+  target="${target/#\~/$HOME}"
+  abs_source="$DOTFILES_DIR/$source"
+
+  if [[ ! -e "$abs_source" ]]; then
+    fail "Source missing: $abs_source"
+  elif [[ -L "$target" ]] && [[ "$(readlink "$target")" == "$abs_source" ]]; then
+    pass "$target → $abs_source"
+  elif [[ -L "$target" ]]; then
+    fail "$target is a symlink but points to wrong target: $(readlink "$target")"
+  elif [[ -e "$target" ]]; then
+    fail "$target exists but is NOT a symlink (file/dir in the way)"
+  else
+    fail "$target is missing (not symlinked)"
+  fi
+done < "$DOTFILES_DIR/links.conf"
+
+# ── 2. Required binaries ──────────────────────────────────────────────────────
+header "Required binaries"
+REQUIRED_BINS=(zsh nvim tmux starship git brew bat eza fzf)
+for bin in "${REQUIRED_BINS[@]}"; do
+  if command -v "$bin" &>/dev/null; then
+    pass "$bin → $(command -v "$bin")"
+  else
+    fail "$bin not found"
+  fi
+done
+
+OPTIONAL_BINS=(delta zoxide direnv lazygit yazi btop shellcheck shfmt stylua)
+for bin in "${OPTIONAL_BINS[@]}"; do
+  if command -v "$bin" &>/dev/null; then
+    pass "$bin (optional) → $(command -v "$bin")"
+  else
+    warn "$bin not found (optional)"
+  fi
+done
+
+# ── 3. Zsh syntax check ───────────────────────────────────────────────────────
+header "Zsh syntax"
+while IFS= read -r -d '' f; do
+  if zsh -n "$f" 2>/dev/null; then
+    pass "zsh -n $f"
+  else
+    fail "zsh -n $f"
+  fi
+done < <(find "$DOTFILES_DIR" \( -name '*.zsh' -o -name '.zshrc' -o -name '.zshenv' -o -name '.zprofile' \) -print0)
+
+# ── 4. PATH duplicate check ───────────────────────────────────────────────────
+header "PATH integrity"
+DUPES="$(echo "$PATH" | tr ':' '\n' | sort | uniq -d)"
+if [[ -z "$DUPES" ]]; then
+  pass "No duplicate entries in \$PATH"
+else
+  fail "Duplicate PATH entries:\n$DUPES"
+fi
+
+# ── 5. Starship config ────────────────────────────────────────────────────────
+header "Starship"
+if command -v starship &>/dev/null; then
+  if starship explain &>/dev/null; then
+    pass "starship config valid (starship explain)"
+  else
+    fail "starship explain failed"
+  fi
+  pass "starship version: $(starship --version | head -1)"
+else
+  fail "starship not found"
+fi
+
+# ── 6. Git identity ───────────────────────────────────────────────────────────
+header "Git"
+GIT_NAME="$(git config --global user.name 2>/dev/null || echo "")"
+GIT_EMAIL="$(git config --global user.email 2>/dev/null || echo "")"
+
+if [[ -n "$GIT_NAME" ]] && [[ "$GIT_NAME" != "Your Name" ]]; then
+  pass "git user.name: $GIT_NAME"
+else
+  fail "git user.name not set (edit ~/.config/git/local.gitconfig)"
+fi
+
+if [[ -n "$GIT_EMAIL" ]] && [[ "$GIT_EMAIL" != "you@example.com" ]]; then
+  pass "git user.email: $GIT_EMAIL"
+else
+  fail "git user.email not set (edit ~/.config/git/local.gitconfig)"
+fi
+
+# ── 7. Neovim ─────────────────────────────────────────────────────────────────
+header "Neovim"
+if command -v nvim &>/dev/null; then
+  NVIM_VER="$(nvim --version | head -1)"
+  pass "nvim: $NVIM_VER"
+  LOCKFILE="$DOTFILES_DIR/config/nvim/lazy-lock.json"
+  if [[ -f "$LOCKFILE" ]]; then
+    pass "lazy-lock.json exists"
+  else
+    warn "lazy-lock.json missing (run: nvim --headless '+Lazy! sync' +qa)"
+  fi
+else
+  fail "nvim not found"
+fi
+
+# ── 8. Tmux ───────────────────────────────────────────────────────────────────
+header "Tmux"
+if command -v tmux &>/dev/null; then
+  pass "tmux: $(tmux -V)"
+  TPM_DIR="$HOME/.tmux/plugins/tpm"
+  if [[ -d "$TPM_DIR" ]]; then
+    pass "TPM installed: $TPM_DIR"
+    plugin_count="$(find "$HOME/.tmux/plugins" -maxdepth 1 -mindepth 1 -type d | wc -l | tr -d ' ')"
+    info "TPM plugins installed: $plugin_count"
+  else
+    warn "TPM not found (run: scripts/bootstrap.sh)"
+  fi
+else
+  fail "tmux not found"
+fi
+
+# ── 9. Local gitignored files ─────────────────────────────────────────────────
+header "Gitignored secrets"
+SHOULD_BE_UNTRACKED=(
+  "config/zsh/local.zsh"
+  "config/zsh/secrets.zsh"
+  "config/git/local.gitconfig"
+)
+for f in "${SHOULD_BE_UNTRACKED[@]}"; do
+  full="$DOTFILES_DIR/$f"
+  if [[ -f "$full" ]]; then
+    if git -C "$DOTFILES_DIR" ls-files --error-unmatch "$f" &>/dev/null 2>&1; then
+      fail "$f is TRACKED by git (should be gitignored!)"
+    else
+      pass "$f exists but is untracked (good)"
+    fi
+  else
+    info "$f not present (OK)"
+  fi
+done
+
+# ── 10. Broken symlinks ───────────────────────────────────────────────────────
+header "Broken symlinks"
+BROKEN="$(find "$HOME" -maxdepth 3 -type l ! -e 2>/dev/null | grep -v ".Trash" | head -20 || true)"
+if [[ -z "$BROKEN" ]]; then
+  pass "No broken symlinks found in ~/ (depth 3)"
+else
+  while IFS= read -r link; do
+    fail "Broken symlink: $link"
+  done <<< "$BROKEN"
+fi
+
+# ── Summary ───────────────────────────────────────────────────────────────────
+printf '\n'
+printf '\033[1m── Summary ──────────────────────────────────────────────\033[0m\n'
+if [[ $ERRORS -eq 0 ]] && [[ $WARNS -eq 0 ]]; then
+  printf '\033[0;32m  All checks passed! ✓\033[0m\n'
+elif [[ $ERRORS -eq 0 ]]; then
+  printf '\033[0;33m  %d warning(s), 0 errors.\033[0m\n' "$WARNS"
+else
+  printf '\033[0;31m  %d error(s), %d warning(s).\033[0m\n' "$ERRORS" "$WARNS"
+  exit 1
+fi
+printf '\n'

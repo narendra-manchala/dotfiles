@@ -1,0 +1,26 @@
+# config/zsh/local.zsh.example — template for machine-local overrides
+# Copy this to ~/.config/zsh/local.zsh and customise.
+# This file is gitignored and will NEVER be committed.
+
+# ── Example: override grep with ripgrep-style options ────────────────────────
+# alias grep='grep --color=auto'
+
+# ── Example: override du with ncdu ───────────────────────────────────────────
+# alias du='ncdu'
+
+# ── Example: override top with btop ──────────────────────────────────────────
+# alias top='btop'
+
+# ── Example: add work-specific aliases ───────────────────────────────────────
+# alias vpn='sudo openfortivpn my-vpn-host'
+
+# ── Example: set a preferred $TERM ───────────────────────────────────────────
+# export TERM=xterm-256color
+
+# ── Example: machine-specific PATH additions ─────────────────────────────────
+# path=("$HOME/work/bin" $path)
+
+# ── Example: proxy settings ──────────────────────────────────────────────────
+# export HTTP_PROXY='http://proxy.example.com:8080'
+# export HTTPS_PROXY="$HTTP_PROXY"
+# export NO_PROXY='localhost,127.0.0.1'

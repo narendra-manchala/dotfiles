@@ -1,0 +1,12 @@
+# ── macOS-specific formulae & casks ───────────────────────────────────────────
+brew "android-platform-tools"
+brew "iproute2mac"
+brew "mole"
+brew "scrcpy"
+
+cask "font-meslo-lg-nerd-font"
+cask "ghostty"
+cask "hammerspoon"
+cask "raycast"
+cask "stats"
+cask "tomatobar"

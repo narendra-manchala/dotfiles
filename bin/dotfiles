@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# bin/dotfiles — dotfiles management CLI
+# Usage: dotfiles <subcommand> [args]
+
+set -euo pipefail
+
+DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+log()  { printf '\033[0;34m[dotfiles]\033[0m %s\n' "$*"; }
+warn() { printf '\033[0;33m[dotfiles]\033[0m %s\n' "$*"; }
+err()  { printf '\033[0;31m[dotfiles]\033[0m %s\n' "$*" >&2; }
+
+usage() {
+  cat <<EOF
+Usage: dotfiles <subcommand> [options]
+
+Subcommands:
+  install   Run the full installer (delegates to install.sh)
+  link      Symlink only (--no-brew)
+  unlink    Remove managed symlinks (delegates to uninstall.sh)
+  backup    Create a timestamped backup of current configs
+  restore   Restore from a backup in ~/.dotfiles-backup/
+  doctor    Run health checks (delegates to dotfiles-doctor)
+  update    Pull latest changes and re-link
+  edit      Open dotfiles in \$EDITOR
+  cd        Print the dotfiles directory (use with: cd \$(dotfiles cd))
+
+Options passed through to install.sh:
+  --dry-run, --no-brew, --clean-nvim, --force, --non-interactive
+
+EOF
+}
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+  install)
+    exec bash "$DOTFILES_DIR/install.sh" "$@"
+    ;;
+  link)
+    exec bash "$DOTFILES_DIR/install.sh" --no-brew "$@"
+    ;;
+  unlink)
+    exec bash "$DOTFILES_DIR/uninstall.sh" "$@"
+    ;;
+  backup)
+    TIMESTAMP="$(date +%Y-%m-%d_%H-%M-%S)"
+    BACKUP_DIR="$HOME/.dotfiles-backup/$TIMESTAMP"
+    MANIFEST_FILE="$BACKUP_DIR/manifest.txt"
+    mkdir -p "$BACKUP_DIR"
+    printf '# Manual backup\n# Created: %s\n\n' "$TIMESTAMP" > "$MANIFEST_FILE"
+    # shellcheck source=scripts/backup.sh
+    source "$DOTFILES_DIR/scripts/backup.sh"
+    while IFS=' -> ' read -r source target || [[ -n "$source" ]]; do
+      [[ -z "$source" || "$source" == \#* ]] && continue
+      source="${source## }"; source="${source%% }"
+      target="${target## }"; target="${target%% }"
+      target="${target/#\~/$HOME}"
+      [[ -e "$target" ]] && backup_path "$target" || true
+    done < "$DOTFILES_DIR/links.conf"
+    log "Backup created: $BACKUP_DIR"
+    ;;
+  restore)
+    BACKUP_BASE="$HOME/.dotfiles-backup"
+    if [[ -n "${1:-}" ]]; then
+      RESTORE_DIR="$BACKUP_BASE/$1"
+    else
+      latest="$(ls -1dt "$BACKUP_BASE"/*/ 2>/dev/null | head -1)"
+      RESTORE_DIR="${latest%/}"
+    fi
+    if [[ ! -d "$RESTORE_DIR" ]]; then
+      err "Backup not found: $RESTORE_DIR"
+      exit 1
+    fi
+    log "Restoring from $RESTORE_DIR..."
+    if [[ -f "$RESTORE_DIR/manifest.txt" ]]; then
+      while IFS=' -> ' read -r orig _backup; do
+        [[ "$orig" == \#* || -z "$orig" ]] && continue
+        fname="$RESTORE_DIR/$(basename "$orig")"
+        if [[ -e "$fname" ]]; then
+          mkdir -p "$(dirname "$orig")"
+          cp -a "$fname" "$orig"
+          log "Restored: $orig"
+        fi
+      done < "$RESTORE_DIR/manifest.txt"
+    else
+      warn "No manifest.txt in $RESTORE_DIR"
+    fi
+    ;;
+  doctor)
+    exec bash "$DOTFILES_DIR/bin/dotfiles-doctor" "$@"
+    ;;
+  update)
+    log "Pulling latest changes..."
+    git -C "$DOTFILES_DIR" pull --ff-only
+    exec bash "$DOTFILES_DIR/install.sh" --no-brew
+    ;;
+  edit)
+    ${EDITOR:-nvim} "$DOTFILES_DIR"
+    ;;
+  cd)
+    printf '%s\n' "$DOTFILES_DIR"
+    ;;
+  help|--help|-h)
+    usage
+    ;;
+  *)
+    err "Unknown subcommand: $cmd"
+    usage
+    exit 1
+    ;;
+esac

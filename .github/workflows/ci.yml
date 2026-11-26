@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Lint & Syntax Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y zsh shellcheck
+          curl -sS https://webi.sh/shfmt | sh
+          export PATH="$HOME/.local/bin:$PATH"
+
+      - name: zsh -n on all Zsh files
+        run: |
+          find . \( -name '*.zsh' -o -name '.zshrc' -o -name '.zshenv' -o -name '.zprofile' \) \
+            | xargs -I{} zsh -n {}
+
+      - name: shellcheck on scripts
+        run: |
+          shellcheck -S warning scripts/*.sh bin/dotfiles bin/dotfiles-doctor install.sh uninstall.sh
+
+      - name: shfmt check
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          shfmt -d scripts/*.sh install.sh uninstall.sh
+
+      - name: Validate links.conf format
+        run: |
+          grep -v '^\s*#\|^\s*$' links.conf | while IFS= read -r line; do
+            if ! echo "$line" | grep -q ' -> '; then
+              echo "Invalid links.conf line: $line"
+              exit 1
+            fi
+          done
+          echo "links.conf looks good"
+
+      - name: Check no secrets tracked
+        run: |
+          if git ls-files | grep -qE '(local\.zsh|secrets\.zsh|local\.gitconfig)$'; then
+            echo "ERROR: secret/local file is tracked by git!"
+            exit 1
+          fi
+          echo "No secrets tracked"

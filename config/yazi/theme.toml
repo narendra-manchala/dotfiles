@@ -1,0 +1,78 @@
+# Tokyo Night theme for Yazi
+[flavor]
+use = "tokyonight-moon"
+
+[manager]
+cwd = { fg = "#82aaff" }
+
+hovered         = { fg = "#1e2030", bg = "#82aaff" }
+preview_hovered = { underline = true }
+
+find_keyword  = { fg = "#ff966c", italic = true }
+find_position = { fg = "#c3e88d", bg = "reset", italic = true }
+
+marker_copied   = { fg = "#c3e88d", bg = "#c3e88d" }
+marker_cut      = { fg = "#ff757f", bg = "#ff757f" }
+marker_marked   = { fg = "#82aaff", bg = "#82aaff" }
+marker_selected = { fg = "#c8d3f5", bg = "#c8d3f5" }
+
+tab_active   = { fg = "#1e2030", bg = "#82aaff" }
+tab_inactive = { fg = "#c8d3f5", bg = "#1e2030" }
+tab_width    = 1
+
+border_symbol = "│"
+border_style  = { fg = "#3b4261" }
+
+[status]
+separator_open  = ""
+separator_close = ""
+separator_style = { fg = "#1e2030", bg = "#1e2030" }
+
+mode_normal = { fg = "#1e2030", bg = "#82aaff", bold = true }
+mode_select = { fg = "#1e2030", bg = "#c3e88d", bold = true }
+mode_unset  = { fg = "#1e2030", bg = "#ff966c", bold = true }
+
+progress_label  = { fg = "#c8d3f5", bold = true }
+progress_normal = { fg = "#82aaff", bg = "#1e2030" }
+progress_error  = { fg = "#ff757f", bg = "#1e2030" }
+
+permissions_t = { fg = "#82aaff" }
+permissions_r = { fg = "#c3e88d" }
+permissions_w = { fg = "#ff966c" }
+permissions_x = { fg = "#ff757f" }
+permissions_s = { fg = "#636da6" }
+
+[input]
+border   = { fg = "#82aaff" }
+title    = {}
+value    = {}
+selected = { reversed = true }
+
+[select]
+border   = { fg = "#82aaff" }
+active   = { fg = "#ff966c" }
+inactive = {}
+
+[tasks]
+border  = { fg = "#82aaff" }
+title   = {}
+hovered = { underline = true }
+
+[which]
+mask            = { bg = "#1e2030" }
+cand            = { fg = "#82aaff" }
+rest            = { fg = "#636da6" }
+desc            = { fg = "#c8d3f5" }
+separator       = "  "
+separator_style = { fg = "#3b4261" }
+
+[help]
+on      = { fg = "#c3e88d" }
+run     = { fg = "#c8d3f5" }
+hovered = { bg = "#1e2030", bold = true }
+footer  = { fg = "#1e2030", bg = "#82aaff" }
+
+[notify]
+title_info  = { fg = "#82aaff" }
+title_warn  = { fg = "#ff966c" }
+title_error = { fg = "#ff757f" }

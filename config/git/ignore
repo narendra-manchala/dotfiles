@@ -1,0 +1,60 @@
+# Global .gitignore — patterns ignored in every repository
+
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Icon?
+Thumbs.db
+ehthumbs.db
+
+# Editor artifacts
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.orig
+.project
+.classpath
+.settings/
+*.iml
+*.ipr
+*.iws
+
+# OS generated
+.env
+.env.local
+.env.*.local
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build output
+dist/
+build/
+out/
+target/
+*.o
+*.a
+*.so
+*.dylib
+
+# Secrets / credentials — NEVER commit these
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+*.secret
+secrets.yaml
+secrets.json
+secrets.toml
+credentials
+.aws/credentials
+.npmrc
+.netrc

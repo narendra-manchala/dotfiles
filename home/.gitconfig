@@ -1,0 +1,48 @@
+# ~/.gitconfig — global Git configuration
+# Personal identity goes in ~/.config/git/local.gitconfig (not tracked)
+
+[core]
+  excludesFile = ~/.config/git/ignore
+  pager        = delta
+  autocrlf     = input
+  whitespace   = trailing-space,space-before-tab
+
+[init]
+  defaultBranch = main
+
+[pull]
+  rebase = true
+
+[fetch]
+  prune = true
+
+[rebase]
+  autoStash = true
+
+[diff]
+  algorithm    = histogram
+  colorMoved   = default
+
+[merge]
+  conflictStyle = zdiff3
+
+[push]
+  autoSetupRemote = true
+  default = current
+
+[delta]
+  navigate       = true
+  light          = false
+  side-by-side   = true
+  line-numbers   = true
+  syntax-theme   = tokyonight_moon
+
+[interactive]
+  diffFilter = delta --color-only
+
+[include]
+  path = ~/.config/git/aliases.gitconfig
+
+# Personal identity — overrides live in ~/.config/git/local.gitconfig
+[includeIf "gitdir:~/"]
+  path = ~/.config/git/local.gitconfig

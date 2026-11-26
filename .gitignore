@@ -1,0 +1,13 @@
+# Local overrides (never commit secrets or personal data)
+config/zsh/local.zsh
+config/zsh/secrets.zsh
+config/git/local.gitconfig
+home/.ssh/
+*.swp
+*.swo
+.DS_Store
+__pycache__/
+*.pyc
+
+# Neovim generated
+config/nvim/lazy-lock.json
